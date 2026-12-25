@@ -35,6 +35,9 @@ maitabi = "maitabi.cli.main:main"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/maitabi"]
+
 [dependency-groups]
 dev = [
     "pytest>=8.0",
@@ -47,12 +50,13 @@ dev = [
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-# docs/ and skills/ hold generated Markdown (docs/TOOL_CATALOG.md and the two
-# filter-mapping.md copies, written by scripts/gen_catalog.py). Former ruff
-# versions only formatted Python; newer ones also reformat Python code blocks
-# inside Markdown, which would silently fight the generator and fail
-# `make catalog-check`. Keep the formatter away from anything it does not own.
-extend-exclude = ["docs", "skills"]
+# docs/ and the embedded skills hold generated Markdown (docs/TOOL_CATALOG.md
+# and the two filter-mapping.md copies, written by scripts/gen_catalog.py).
+# Former ruff versions only formatted Python; newer ones also reformat Python
+# code blocks inside Markdown, which would silently fight the generator and
+# fail `make catalog-check`. Keep the formatter away from anything it does not
+# own.
+extend-exclude = ["docs", "src/maitabi/.agents"]
 
 [tool.ruff.lint]
 select = [

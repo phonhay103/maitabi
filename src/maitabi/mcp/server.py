@@ -9,13 +9,15 @@ from contextlib import asynccontextmanager
 
 from fastmcp import FastMCP
 
+from maitabi.mcp.skills import register_skills
 from maitabi.mcp.tools import register_tools
 from maitabi.services.http import close_http_client
 from maitabi.version import get_version
 
 # Sent once on `initialize`, so it must stay short: the full procedure lives in
-# the `maitabi-mcp` skill, but a client without that skill (the hosted endpoint,
-# for one) still needs the flow, the envelope shape, and the rate limit.
+# the `maitabi-mcp` skill (served at skill://maitabi-mcp/SKILL.md via the Skills
+# over MCP extension), but a client without that skill (the hosted endpoint, for
+# one) still needs the flow, the envelope shape, and the rate limit.
 INSTRUCTIONS = """\
 Maitabi (まいたび) sells Japanese mountain bus tours (bus.maitabi.jp) and general
 trekking/travel tours (www.maitabi.jp). All tools are read-only.
@@ -24,6 +26,9 @@ Flow: discover IDs with bus_list_filters or bus_list_filter_master
 (kind=style|bus_sheet|return_day|district), then search with bus_search_tours or
 general_search_tours, then open a course_no with *_get_tour_detail.
 general_get_calendar returns a monthly departure matrix.
+
+The full workflow skill is served at skill://maitabi-mcp/SKILL.md (resources/read);
+skills/list, skills/get and resources/directory/read expose its manifest and files.
 
 Search results are one envelope: count is the upstream total before the client-side
 price/availability filters, items is this page, query echoes the request, and every
@@ -47,6 +52,7 @@ def create_mcp() -> FastMCP:
     """Build a fully wired FastMCP instance (fresh per call)."""
     mcp = FastMCP("maitabi", version=get_version(), instructions=INSTRUCTIONS, lifespan=app_lifespan)
     register_tools(mcp)
+    register_skills(mcp)
     return mcp
 
 

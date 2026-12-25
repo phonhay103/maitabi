@@ -7,6 +7,8 @@ description: Search Maitabi mountain bus tours, trekking tours, and departure ca
 
 The 8 Maitabi tools below are already available in the MCP client. This skill tells you which tool to call, in what order, and how to read the results. Tool names are domain-prefixed: `bus_*` reads `api.bus.maitabi.jp`, `general_*` reads `www.maitabi.jp`.
 
+This skill is served by the Maitabi MCP server over Skills over MCP (SEP-2640) at `skill://maitabi-mcp/SKILL.md`; its reference file is `skill://maitabi-mcp/references/filter-mapping.md` (relative `references/filter-mapping.md`).
+
 ## When to use
 
 Use this skill when the user asks about mountain bus departures (`bus.maitabi.jp`), lodge packages, guided trekking tours (`www.maitabi.jp`), departure calendars, prices, live availability, or tour details by `course_no`.

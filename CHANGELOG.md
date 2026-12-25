@@ -7,6 +7,28 @@ contract only grows within a major version.
 
 ## [Unreleased]
 
+### Added
+
+- Embedded the three agent skills inside the package at
+  `src/maitabi/.agents/skills/` (Library Skills layout), so the wheel and sdist
+  ship them and upgrading the CLI updates the skills. Added
+  `maitabi skills list|path|install|check|remove` to link them into
+  `./.agents/skills` or `~/.agents/skills`, check for drift, and repair managed
+  symlinks without overwriting hand-authored directories.
+- Added Skills over MCP (SEP-2640, `io.modelcontextprotocol/skills` with
+  `directoryRead: true`) to the MCP server. It serves the `maitabi-mcp` skill
+  at `skill://maitabi-mcp/SKILL.md` plus `references/filter-mapping.md`, with
+  `skills/list`, `skills/get`, `resources/list`, `resources/read`, and
+  `resources/directory/read`; manifest entries carry verbatim frontmatter and
+  SHA-256 digests/sizes for every file, and the server instructions point at
+  the skill URI.
+
+### Changed
+
+- README and agent guidance now install the skills via `maitabi skills
+  install --global` instead of `npx skills add phonhay103/maitabi -g`; CI
+  verifies the built wheel contains all three embedded skills.
+
 ## [1.3.0]
 
 ### Added

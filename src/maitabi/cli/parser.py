@@ -3,9 +3,10 @@
 Two levels: `maitabi <domain> <command>`, where the domain is the upstream
 family (`bus` = api.bus.maitabi.jp, `general` = www.maitabi.jp) and the
 command mirrors the MCP tool name minus its domain prefix. `maitabi mcp`
-starts the MCP server, so one executable covers both interfaces.
+starts the MCP server and `maitabi skills` manages the embedded agent skills,
+so one executable covers every interface.
 
-Every subcommand comes from `registry.ACTIONS` and every flag from the
+Every data subcommand comes from `registry.ACTIONS` and every flag from the
 action's Pydantic `model_fields`, so CLI flags cannot drift from the MCP
 schema. No network or parsing logic lives here — see `commands.py` and
 `services/`. Must NOT import fastmcp/mcp/server/mcp so the CLI stays
@@ -17,6 +18,7 @@ from typing import Any
 
 from pydantic.fields import FieldInfo
 
+from maitabi.cli import skills as skills_cli
 from maitabi.cli.fields import plan_field
 from maitabi.mcp_args import add_mcp_args
 from maitabi.registry import ACTIONS, DOMAINS
@@ -73,5 +75,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     mcp_parser = domains.add_parser("mcp", help="Run the MCP server (stdio, sse, streamable-http)")
     add_mcp_args(mcp_parser)
+
+    skills_parser = domains.add_parser("skills", help="List, link or check the agent skills embedded in this command")
+    skills_cli.add_arguments(skills_parser)
 
     return parser

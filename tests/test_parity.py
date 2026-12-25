@@ -44,12 +44,12 @@ async def _list_tool_names() -> set[str]:
 
 
 def _cli_commands() -> set[tuple[str, str]]:
-    """Every (domain, command) pair the CLI exposes, excluding `mcp`."""
+    """Every (domain, command) pair the CLI exposes, excluding `mcp` and `skills`."""
     parser = build_parser()
     domains = next(a for a in parser._actions if a.dest == "domain")
     pairs: set[tuple[str, str]] = set()
     for domain, group in domains.choices.items():
-        if domain == "mcp":
+        if domain in {"mcp", "skills"}:
             continue
         commands = next(a for a in group._actions if a.dest == "command")
         pairs.update((domain, command) for command in commands.choices)

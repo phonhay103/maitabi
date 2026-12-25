@@ -32,5 +32,21 @@ jobs:
       - name: Build package
         run: uv build
 
+      - name: Verify the package artifact ships the embedded skills
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          wheels = sorted(Path("dist").glob("maitabi-*.whl"))
+          assert len(wheels) == 1, wheels
+          with ZipFile(wheels[0]) as archive:
+              names = set(archive.namelist())
+          for skill in ("maitabi-bus-extractor", "maitabi-cli", "maitabi-mcp"):
+              assert f"maitabi/.agents/skills/{skill}/SKILL.md" in names, skill
+              assert f"maitabi/.agents/skills/{skill}/references/filter-mapping.md" in names, skill
+          print(f"verified embedded skills in {wheels[0].name}")
+          PY
+
       - name: Check generated catalog is up to date
         run: uv run python scripts/gen_catalog.py --check

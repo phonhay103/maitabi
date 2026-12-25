@@ -12,15 +12,19 @@ def _group(name: str):
     return domains.choices[name]
 
 
-def _commands(domain: str) -> set[str]:
-    commands = next(a for a in _group(domain)._actions if a.dest == "command")
+def _commands(domain: str, dest: str = "command") -> set[str]:
+    commands = next(a for a in _group(domain)._actions if a.dest == dest)
     return set(commands.choices)
 
 
-def test_domains_are_bus_general_and_mcp():
+def test_domains_are_bus_general_mcp_and_skills():
     parser = build_parser()
     domains = next(a for a in parser._actions if a.dest == "domain")
-    assert set(domains.choices) == {"bus", "general", "mcp"}
+    assert set(domains.choices) == {"bus", "general", "mcp", "skills"}
+
+
+def test_skills_commands():
+    assert _commands("skills", "skills_command") == {"list", "path", "install", "check", "remove"}
 
 
 def test_bus_commands():

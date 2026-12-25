@@ -20,7 +20,8 @@ def test_cli_imports_without_mcp_deps():
     try:
         import maitabi.cli.commands
         import maitabi.cli.main
-        import maitabi.cli.parser  # noqa: F401
+        import maitabi.cli.parser
+        import maitabi.cli.skills  # noqa: F401
     finally:
         builtins.__import__ = orig
 
