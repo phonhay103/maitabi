@@ -42,9 +42,11 @@ jobs:
           assert len(wheels) == 1, wheels
           with ZipFile(wheels[0]) as archive:
               names = set(archive.namelist())
-          for skill in ("maitabi-bus-extractor", "maitabi-cli", "maitabi-mcp"):
+          for skill in ("maitabi-bus-extractor", "maitabi-cli"):
               assert f"maitabi/.agents/skills/{skill}/SKILL.md" in names, skill
               assert f"maitabi/.agents/skills/{skill}/references/filter-mapping.md" in names, skill
+          assert "maitabi/mcp/skills/maitabi-mcp/SKILL.md" in names
+          assert "maitabi/mcp/skills/maitabi-mcp/references/filter-mapping.md" in names
           print(f"verified embedded skills in {wheels[0].name}")
           PY
 

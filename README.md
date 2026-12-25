@@ -2,7 +2,7 @@
 
 [![Hosted MCP server](https://img.shields.io/badge/MCP_server-online-2ea44f)](https://maitabi.fastmcp.app/mcp) [![Connect](https://img.shields.io/badge/connect-Horizon-6e56cf)](https://horizon.prefect.io/connect/eyJuYW1lIjoibWFpdGFiaSIsInRpdGxlIjoibWFpdGFiaSIsImRlc2NyaXB0aW9uIjoiIiwicmVtb3RlcyI6W3sidXJsIjoiaHR0cHM6Ly9tYWl0YWJpLmZhc3RtY3AuYXBwL21jcCIsInR5cGUiOiJodHRwIn1dfQ)
 
-Search **Maitabi (まいたび — 毎日新聞旅行 / 毎日あるぺん号)** from one package: mountain bus tours (`bus.maitabi.jp`), general travel and trekking tours, and departure calendars (`www.maitabi.jp`). It ships as a CLI, an MCP server, and three embedded agent skills — all driven by the same eight actions.
+Search **Maitabi (まいたび — 毎日新聞旅行 / 毎日あるぺん号)** from one package: mountain bus tours (`bus.maitabi.jp`), general travel and trekking tours, and departure calendars (`www.maitabi.jp`). It ships as a CLI, an MCP server, two embedded Library Skills, and an MCP-served skill — all driven by the same eight actions.
 
 > Unofficial client. Not affiliated with 毎日新聞旅行.
 
@@ -11,7 +11,7 @@ Search **Maitabi (まいたび — 毎日新聞旅行 / 毎日あるぺん号)**
 | **CLI** | you want commands, scripts, or JSON for `jq` | `uvx maitabi --help` |
 | **MCP server** | you want the tools inside an MCP client | `uvx maitabi mcp` |
 | **Hosted MCP** | you want the same tools without installing anything (OAuth) | <https://maitabi.fastmcp.app/mcp> |
-| **Skills** | you want an agent to know the workflows | `maitabi skills install --global` |
+| **Skills** | you want an agent to know the CLI/HTTP workflows | `maitabi skills install --global` |
 
 ## Install
 
@@ -19,10 +19,10 @@ Search **Maitabi (まいたび — 毎日新聞旅行 / 毎日あるぺん号)**
 uv tool install maitabi     # installs the `maitabi` command on your PATH
 uv tool upgrade maitabi     # later, to update it and its embedded skills
 maitabi --version           # confirm which version is running
-maitabi skills install --global  # link the three embedded skills into ~/.agents/skills
+maitabi skills install --global  # link the two Library Skills into ~/.agents/skills
 ```
 
-Nothing installed? `uvx maitabi ...` runs the same published version on demand, e.g. `uvx maitabi bus search-tours --month 11`. Skills ship inside the package; `maitabi skills install --target .agents/skills` links them into a project instead of the machine-wide default.
+Nothing installed? `uvx maitabi ...` runs the same published version on demand, e.g. `uvx maitabi bus search-tours --month 11`. The Library Skills ship inside the package; `maitabi skills install --target .agents/skills` links them into a project instead of the machine-wide default.
 
 ## Quick start (CLI)
 
@@ -158,7 +158,7 @@ Tools are named `<domain>_<command>`: `bus_*` reads `api.bus.maitabi.jp`, `gener
 
 Every tool is read-only (`readOnlyHint`, `idempotentHint`, `destructiveHint: false`), carries a `Maitabi: …` title, and returns its payload twice: the text block is the same JSON the CLI prints, and `structuredContent` is that object already parsed. A payload carrying `error` is reported as `isError: true` with the `retry_hint`, so a rate-limited call does not look like an empty result. The server also sends short `instructions` on `initialize`: the discovery → search → detail flow, the envelope shape, and the 60 req/min cap on `general_*`.
 
-The server implements the **Skills over MCP** extension (`io.modelcontextprotocol/skills`, SEP-2640) with `directoryRead: true`: `skills/list` enumerates the served `maitabi-mcp` skill with its frontmatter and per-file SHA-256 manifest, `skills/get` returns one skill entry by URI, and its files are ordinary resources at `skill://maitabi-mcp/SKILL.md` and `skill://maitabi-mcp/references/filter-mapping.md`. `resources/directory/read` lists direct children of `skill://maitabi-mcp` and `skill://maitabi-mcp/references`. The `initialize` instructions point at `skill://maitabi-mcp/SKILL.md`, so a host that supports the extension can discover, verify, and load the workflow without installing the skill separately.
+The server implements the **Skills over MCP** extension (`io.modelcontextprotocol/skills`, SEP-2640) with `directoryRead: true`: `skills/list` enumerates the served `maitabi-mcp` skill with its frontmatter and per-file SHA-256 manifest, `skills/get` returns one skill entry by URI, and its files are ordinary resources at `skill://maitabi-mcp/SKILL.md` and `skill://maitabi-mcp/references/filter-mapping.md`. `resources/directory/read` lists direct children of `skill://maitabi-mcp` and `skill://maitabi-mcp/references`. The `initialize` instructions point at `skill://maitabi-mcp/SKILL.md`, so a host that supports the extension can discover, verify, and load the workflow without installing the skill separately. `maitabi-mcp` is an MCP-owned skill (under `src/maitabi/mcp/skills/maitabi-mcp/`); it is not a Library Skill and `maitabi skills` does not link it into `~/.agents/skills`.
 
 See [`CHANGELOG.md`](CHANGELOG.md) for what changed in each release, and [`evals/`](evals/) for the live evaluation suite that checks the tools are usable without the skills.
 
@@ -186,24 +186,23 @@ Custom MCP servers are created on the web only, and a work workspace can withhol
 
 ## Agent skills
 
-The three skills ship inside the installed package at `src/maitabi/.agents/skills/`
-(Library Skills layout), so they are included in the wheel and sdist and always
-match the CLI version. There is no separate `npx skills add` download:
+Three skills ship inside the installed package, split by how agents receive them:
 
-- **`maitabi-cli`** — terminal workflows and JSON piping.
-- **`maitabi-mcp`** — how to call the already-connected tools: which tool, in what order, how to read results. It is also served to MCP clients over [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) at `skill://maitabi-mcp/SKILL.md`.
-- **`maitabi-bus-extractor`** — raw HTTP/curl for both hosts, standalone. No CLI, no MCP.
+- **Library Skills** live at `src/maitabi/.agents/skills/` (Library Skills layout) and are included in the wheel and sdist alongside the CLI. There is no separate `npx skills add` download:
+  - **`maitabi-cli`** — terminal workflows and JSON piping.
+  - **`maitabi-bus-extractor`** — raw HTTP/curl for both hosts, standalone. No CLI, no MCP.
+- **MCP skill** — **`maitabi-mcp`** (how to call the already-connected tools: which tool, in what order, how to read results) is owned by the MCP server, not Library Skills. It lives at `src/maitabi/mcp/skills/maitabi-mcp/` and is served to MCP clients over [Skills over MCP](https://modelcontextprotocol.io/extensions/skills/overview) at `skill://maitabi-mcp/SKILL.md`; `maitabi skills` does not install it.
 
 ```bash
-maitabi skills list                              # print the embedded skills
-maitabi skills path maitabi-mcp                  # installed path of one skill
+maitabi skills list                              # print the two Library Skills
+maitabi skills path maitabi-cli                  # installed path of one Library Skill
 maitabi skills install --global                  # link into ~/.agents/skills
 maitabi skills install --target .agents/skills   # link into a project (--copy to copy)
 maitabi skills check --global                    # exit 1 on missing, broken or outdated links
 maitabi skills remove --global                   # remove only links it manages
 ```
 
-Upgrading the `maitabi` package updates the linked skills in place; `maitabi skills check` reports drift, and `install` repairs broken or outdated links without overwriting hand-authored directories.
+Upgrading the `maitabi` package updates the linked Library Skills in place; `maitabi skills check` reports drift, and `install` repairs broken or outdated links without overwriting hand-authored directories.
 
 ## Rate limits
 

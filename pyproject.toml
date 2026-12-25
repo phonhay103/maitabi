@@ -56,7 +56,7 @@ target-version = "py312"
 # code blocks inside Markdown, which would silently fight the generator and
 # fail `make catalog-check`. Keep the formatter away from anything it does not
 # own.
-extend-exclude = ["docs", "src/maitabi/.agents"]
+extend-exclude = ["docs", "src/maitabi/.agents", "src/maitabi/mcp/skills"]
 
 [tool.ruff.lint]
 select = [

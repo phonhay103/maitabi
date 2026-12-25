@@ -11,7 +11,7 @@ import pytest
 from maitabi.cli.main import main
 from maitabi.cli.skills import embedded_skills
 
-EXPECTED = {"maitabi-bus-extractor", "maitabi-cli", "maitabi-mcp"}
+EXPECTED = {"maitabi-bus-extractor", "maitabi-cli"}
 
 
 def test_embedded_skills_are_in_package() -> None:
@@ -36,6 +36,7 @@ def test_skills_path(capsys: pytest.CaptureFixture[str]) -> None:
     assert printed.name == "maitabi-cli"
     assert (printed / "SKILL.md").is_file()
     assert main(["skills", "path", "missing"]) == 1
+    assert main(["skills", "path", "maitabi-mcp"]) == 1
 
 
 def test_skills_install_check_remove(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

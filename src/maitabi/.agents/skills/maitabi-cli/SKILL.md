@@ -20,7 +20,7 @@ All examples below are written as `maitabi ...`. If `maitabi` is not on PATH, pr
 
 If neither works, say so and stop — do not install the package, and do not fall back to scraping the site; the `maitabi-bus-extractor` skill covers raw HTTP if the user asks for it.
 
-All three skills ship inside the package; `maitabi skills list` shows them and `maitabi skills install --global` (or `--target DIR`) links them into an agent skills directory, without installing the package.
+All three skills ship inside the package: the Library Skills (`maitabi-cli`, `maitabi-bus-extractor`) via `maitabi skills list` and `maitabi skills install --global` (or `--target DIR`), and `maitabi-mcp` is served to MCP clients over Skills over MCP (not installed into an agent skills directory).
 
 ## 2. Global flags
 

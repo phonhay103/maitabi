@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastmcp import FastMCP
 
-from maitabi.mcp.skills import register_skills
+from maitabi.mcp.skills_extension import register_skills
 from maitabi.mcp.tools import register_tools
 from maitabi.services.http import close_http_client
 from maitabi.version import get_version

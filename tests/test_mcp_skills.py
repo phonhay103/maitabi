@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 import yaml
 
-SKILLS = Path(__file__).resolve().parents[1] / "src" / "maitabi" / ".agents" / "skills"
+SKILLS = Path(__file__).resolve().parents[1] / "src" / "maitabi" / "mcp" / "skills"
 SKILL_NAME = "maitabi-mcp"
 SKILL_DIR = SKILLS / SKILL_NAME
 SKILL_URI = f"skill://{SKILL_NAME}/SKILL.md"

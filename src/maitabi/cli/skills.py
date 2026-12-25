@@ -1,9 +1,11 @@
-"""Embedded agent skills shipped with this CLI (Library Skills layout).
+"""Embedded Library Skills shipped with this CLI (Library Skills layout).
 
 The skill directories live inside the installed package at ``.agents/skills``.
 They are the single source of truth: updating the CLI updates the skill. The
 ``skills`` subcommand lists them, links them into a project or ``~/.agents/skills``
-and checks for drift. Must NOT import fastmcp/mcp/server/mcp.
+and checks for drift. The MCP-owned `maitabi-mcp` skill lives under
+``mcp/skills`` and is served over Skills over MCP instead. Must NOT import
+fastmcp/mcp/server/mcp.
 """
 
 from __future__ import annotations

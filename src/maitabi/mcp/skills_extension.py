@@ -1,4 +1,8 @@
-"""Serve the embedded `maitabi-mcp` skill via Skills over MCP (SEP-2640).
+"""Serve the MCP-owned `maitabi-mcp` skill via Skills over MCP (SEP-2640).
+
+`maitabi-mcp` is an MCP skill, not a Library Skill: it lives in
+`src/maitabi/mcp/skills/maitabi-mcp/` and is served to MCP clients rather than
+linked into `~/.agents/skills` by `maitabi skills`.
 
 The MCP Python SDK 1.x predates SEP-2640, so this module adds the extension on
 top of FastMCP's low-level server: it widens the client/server union types with
@@ -7,7 +11,7 @@ the three extension methods (`skills/list`, `skills/get`,
 resources under `skill://maitabi-mcp/...`, and advertises
 `io.modelcontextprotocol/skills` with `directoryRead: true`.
 
-The package's embedded skill directory (`src/maitabi/.agents/skills`) is the
+The packaged skill directory (`src/maitabi/mcp/skills/maitabi-mcp`) is the
 single source of truth; digests, sizes and frontmatter are computed from those
 bytes at server startup.
 """
@@ -32,9 +36,8 @@ from mcp.shared.exceptions import McpError
 from pydantic import AnyUrl, BaseModel, RootModel
 
 SKILLS_EXTENSION_ID = "io.modelcontextprotocol/skills"
-SKILLS_SOURCE = Path(__file__).resolve().parents[1] / ".agents" / "skills"
-# Only the MCP-facing skill is exposed over the protocol; the CLI and raw-HTTP
-# skills are distributed inside the package for local agent discovery.
+SKILLS_SOURCE = Path(__file__).resolve().parent / "skills"
+# The MCP-owned skill is not a Library Skill and is not installed by `maitabi skills`.
 SERVED_SKILLS = ("maitabi-mcp",)
 
 _SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")

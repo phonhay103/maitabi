@@ -6,8 +6,8 @@ Sources of truth (imported, never parsed):
 - `maitabi.core.inputs` models (via `registry`) — every parameter
 - `cli/fields.plan_field` — the real CLI flags/defaults shown in the catalog
 - `src/maitabi/.agents/skills/maitabi-bus-extractor/references/filter-mapping.md`
-  — copied into the `maitabi-cli` and `maitabi-mcp` skills so each embedded
-  skill works standalone (a skill's files must not reach outside its folder).
+  — copied into the `maitabi-cli` and `maitabi-mcp` skills so each skill works
+  standalone (a skill's files must not reach outside its folder).
 
 Usage:
     python scripts/gen_catalog.py           # rewrite outputs
@@ -21,12 +21,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "src" / "maitabi" / ".agents" / "skills"
+MCP_SKILLS = ROOT / "src" / "maitabi" / "mcp" / "skills"
 
 CATALOG_PATH = ROOT / "docs" / "TOOL_CATALOG.md"
 FILTER_SOURCE = SKILLS / "maitabi-bus-extractor" / "references" / "filter-mapping.md"
 FILTER_TARGETS = (
     SKILLS / "maitabi-cli" / "references" / "filter-mapping.md",
-    SKILLS / "maitabi-mcp" / "references" / "filter-mapping.md",
+    MCP_SKILLS / "maitabi-mcp" / "references" / "filter-mapping.md",
 )
 
 GENERATED_NOTE = (
